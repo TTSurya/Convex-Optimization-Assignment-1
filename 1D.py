@@ -1,0 +1,25 @@
+#1D
+import cvxpy as cp
+import numpy as np
+
+# Given data
+A = np.array(
+    [[1, 0, 1],
+     [0, 1, 1],
+     [1, 1, 2]])
+x = cp.Variable(3) # Minimize over x in R_3x1
+b = np.array([0.2, 0.8, 1.0]) # Target
+
+# Use module function to solve
+prob = cp.Problem(cp.Minimize(cp.norm1(x)), [A@x==b, x>=0]) # Minimize l1-norm under constraints
+prob.solve()
+
+# Results
+x_opt = x.value
+tol = 1e-6 # Values below which, would be treated as zero while support is calculated
+support = [i+1 for i in range(len(x_opt)) if x_opt[i] > tol]  # indices of nonzero coefficients
+
+print("Optimal x:", [f"{comp:.2f}" for comp in x_opt])
+print("Support:", support)
+print(f"Minimum l1 norm: {sum(abs(component) for component in x_opt):.2f}")
+# abs not required since constraints include x>=0
